@@ -1,0 +1,81 @@
+name: Update formula
+
+# Each hour, look for a new abstract-cli release. When there is one, write the formula for it,
+# install and test it with Homebrew, and push it to main. Run it by hand to package a given release.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to package, like 0.1.0. Empty: the latest release."
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-formula
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            tag="v${INPUT_VERSION#v}"
+          else
+            tag="$(gh release view --repo abstractapi/abstract-cli --json tagName -q .tagName 2>/dev/null || true)"
+          fi
+          if [ -z "$tag" ]; then
+            echo "abstract-cli has no release yet"
+            exit 0
+          fi
+          version="${tag#v}"
+          current="$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/abstractapi.rb 2>/dev/null || true)"
+          if [ "$version" = "$current" ]; then
+            echo "the formula is already at $version"
+            exit 0
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  update:
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$VERSION" --repo abstractapi/abstract-cli --pattern SHA256SUMS --dir "$RUNNER_TEMP"
+          scripts/update-formula.sh "$VERSION" "$RUNNER_TEMP/SHA256SUMS"
+      # `brew tap` from a path clones its commits, so commit before the test, and push after it.
+      - name: Commit it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/abstractapi.rb
+          git commit -m "abstractapi $VERSION"
+      - name: Install and test it
+        run: |
+          brew tap abstractapi/tap "$GITHUB_WORKSPACE"
+          brew install abstractapi/tap/abstractapi
+          brew test abstractapi/tap/abstractapi
+          brew audit --formula abstractapi/tap/abstractapi
+      - run: git push origin HEAD:refs/heads/main
