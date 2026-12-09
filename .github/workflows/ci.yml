@@ -1,0 +1,48 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck scripts/*.sh
+
+  formula:
+    # Write the formula for a stand-in release (a script that prints its version), served from a
+    # folder, then install and test it with Homebrew: this checks the formula's install and test
+    # steps without a real abstract-cli release.
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the formula for a stand-in release
+        run: |
+          release="$RUNNER_TEMP/release"
+          mkdir -p "$release"
+          for name in darwin-arm64 darwin-x64 linux-arm64 linux-x64; do
+            printf '#!/bin/sh\necho 0.0.0\n' > "$release/abstractapi-$name"
+          done
+          (cd "$release" && shasum -a 256 abstractapi-* > SHA256SUMS)
+          scripts/update-formula.sh 0.0.0 "$release/SHA256SUMS"
+          sed -i '' "s|https://github.com/abstractapi/abstract-cli/releases/download/v0.0.0|file://$release|" Formula/abstractapi.rb
+          ruby -c Formula/abstractapi.rb
+      # `brew tap` from a path clones its commits.
+      - run: |
+          git config user.name ci
+          git config user.email ci@example.com
+          git add Formula/abstractapi.rb
+          git commit -m "stand-in formula"
+      - run: brew tap abstractapi/tap "$GITHUB_WORKSPACE"
+      - run: brew install abstractapi/tap/abstractapi
+      - run: brew test abstractapi/tap/abstractapi
+      - run: abstractapi --version
+      - run: brew audit --formula abstractapi/tap/abstractapi
