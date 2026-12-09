@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Write Formula/abstractapi.rb for one abstract-cli release, from that release's SHA256SUMS file.
+# The formula has no `version` line: Homebrew reads it from the release URL, and `brew audit`
+# rejects a `version` that repeats it.
 #
 #   scripts/update-formula.sh 0.1.0 path/to/SHA256SUMS
 set -euo pipefail
@@ -30,7 +32,6 @@ cat > Formula/abstractapi.rb <<RUBY
 class Abstractapi < Formula
   desc "Check email addresses, phone numbers and IP addresses with Abstract API"
   homepage "https://github.com/abstractapi/abstract-cli"
-  version "$version"
   license "MIT"
 
   on_macos do
