@@ -34,6 +34,8 @@ jobs:
           (cd "$release" && shasum -a 256 abstractapi-* > SHA256SUMS)
           scripts/update-formula.sh 0.0.0 "$release/SHA256SUMS"
           sed -i '' "s|https://github.com/abstractapi/abstract-cli/releases/download/v0.0.0|file://$release|" Formula/abstractapi.rb
+          # A folder URL carries no version for Homebrew to read, so the stand-in states it.
+          perl -0pi -e 's/(  homepage [^\n]*\n)/$1  version "0.0.0"\n/' Formula/abstractapi.rb
           ruby -c Formula/abstractapi.rb
       # `brew tap` from a path clones its commits.
       - run: |
