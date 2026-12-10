@@ -40,7 +40,8 @@ jobs:
             exit 0
           fi
           version="${tag#v}"
-          current="$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/abstractapi.rb 2>/dev/null || true)"
+          # The formula states no version (Homebrew reads it from the URL), so read it there too.
+          current="$(sed -n 's#.*/releases/download/v\([^/]*\)/.*#\1#p' Formula/abstractapi.rb 2>/dev/null | head -n 1 || true)"
           if [ "$version" = "$current" ]; then
             echo "the formula is already at $version"
             exit 0
