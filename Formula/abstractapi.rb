@@ -6,23 +6,23 @@ class Abstractapi < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/abstractapi/abstract-cli/releases/download/v0.3.0/abstractapi-darwin-arm64"
-      sha256 "b613d0fb324f8b6f911b502d863e7d696ecb28adb48b3b44c961d40860b0e687"
+      url "https://github.com/abstractapi/abstract-cli/releases/download/v0.3.1/abstractapi-darwin-arm64"
+      sha256 "87e35aab2df0a61c7d7ec89b0fc82c5deddf7a1b068ca2f9c2f8b9ecc016ab03"
     end
     on_intel do
-      url "https://github.com/abstractapi/abstract-cli/releases/download/v0.3.0/abstractapi-darwin-x64"
-      sha256 "2be3829df56b1acd3b4edcfb09f11c87b976820c0bdf2c3c77c771222fbd1812"
+      url "https://github.com/abstractapi/abstract-cli/releases/download/v0.3.1/abstractapi-darwin-x64"
+      sha256 "a17aa25d670da72caf8949cd6e9c66e343536cc01112df11dc0d5feb16272526"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/abstractapi/abstract-cli/releases/download/v0.3.0/abstractapi-linux-arm64"
-      sha256 "f04f2d72692b0e1ab9af3bb4a2040a69603072c247f0d440d307798b23bb6410"
+      url "https://github.com/abstractapi/abstract-cli/releases/download/v0.3.1/abstractapi-linux-arm64"
+      sha256 "f7423fb7bff01e7313e1f051890b10bc9d00ee73b20f11e8ba4801cde747d403"
     end
     on_intel do
-      url "https://github.com/abstractapi/abstract-cli/releases/download/v0.3.0/abstractapi-linux-x64"
-      sha256 "07786522fd60fef6d00d4d8c04d54d1d55f3cd3b5f5d9d57c1b13cdf859e86c3"
+      url "https://github.com/abstractapi/abstract-cli/releases/download/v0.3.1/abstractapi-linux-x64"
+      sha256 "8b686faad76efa11a60601eaf5d373acc3770ac2dc44ce253dca4ad81cf47159"
     end
   end
 
